@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Resilience Patterns</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="viewport">
+    <div id="stage" data-topic="intro">
+      <div id="progress"></div>
+      <div id="rail">
+        <span data-t="canary">① Canary</span>
+        <span data-t="breaker">② Circuit Breaker</span>
+        <span data-t="restore">③ Progressive Restore</span>
+      </div>
+      <div id="slidenum">01 / 15</div>
+      <div id="slides"></div>
+      <div id="narr">
+        <div class="stepdots" id="dots"></div>
+        <div id="cap"></div>
+        <button id="btnReplay" title="Replay (R)">↻</button>
+        <button id="btnPrev" title="Back (←)">← Back</button>
+        <button id="btnNext" title="Next (→ / Space)">Next →</button>
+      </div>
+    </div>
+  </div>
+  <div id="overview"></div>
+  <div id="notes"></div>
+
+  <script src="notes.js"></script>
+  <script src="engine.js"></script>
+  <!-- Opening -->
+  <script src="slides/01-intro-title.js"></script>
+  <!-- Topic 1 · Canary changes -->
+  <script src="slides/02-canary-problem.js"></script>
+  <script src="slides/03-canary-solution.js"></script>
+  <script src="slides/04-canary-how.js"></script>
+  <script src="slides/05-canary-benefits.js"></script>
+  <!-- Topic 2 · Circuit breaker -->
+  <script src="slides/06-breaker-problem.js"></script>
+  <script src="slides/07-breaker-solution.js"></script>
+  <script src="slides/08-breaker-states.js"></script>
+  <script src="slides/09-breaker-fallback.js"></script>
+  <!-- Topic 3 · Progressive traffic restoration -->
+  <script src="slides/10-restore-problem.js"></script>
+  <script src="slides/11-restore-solution.js"></script>
+  <script src="slides/12-restore-how.js"></script>
+  <script src="slides/13-restore-tradeoffs.js"></script>
+  <script src="slides/14-restore-case.js"></script>
+  <!-- Closing -->
+  <script src="slides/15-outro-recap.js"></script>
+</body>
+</html>

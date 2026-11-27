@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Presenter Script</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg: #f7f7fb; --card: #fff; --text: #1a1d29; --muted: #6b7280; --line: #e5e7eb;
+            --canary: #d97706; --breaker: #0284c7; --restore: #059669; --story: #7c3aed; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; line-height: 1.55; }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 32px 16px 64px; }
+    header h1 { font-size: 28px; margin: 0; letter-spacing: -.02em; }
+    header p { color: var(--muted); margin: 6px 0 0; font-size: 14px; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 28px; }
+    .meta span { font-size: 12.5px; padding: 5px 10px; border-radius: 99px; background: #fff; border: 1px solid var(--line); }
+    .meta b { font-weight: 700; }
+    .sec { margin: 28px 0 10px; font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--c); }
+    .slide { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 12px; padding: 18px 20px; margin-bottom: 14px; break-inside: avoid; }
+    .top { display: flex; align-items: baseline; gap: 10px; }
+    .num { font-weight: 800; color: var(--c); font-size: 14px; min-width: 26px; }
+    .ttl { font-weight: 700; font-size: 17px; flex: 1; }
+    .time { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .open { margin: 10px 0 6px; font-size: 15.5px; }
+    ol { margin: 0; padding: 0; list-style: none; counter-reset: c; }
+    li { position: relative; padding: 6px 0 6px 64px; font-size: 15.5px; border-top: 1px dashed var(--line); counter-increment: c; }
+    li::before { content: "click " counter(c); position: absolute; left: 0; top: 9px; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--c); background: color-mix(in srgb, var(--c) 10%, transparent); padding: 2px 6px; border-radius: 5px; }
+    b { color: #000; }
+    .tips { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; font-size: 14px; }
+    .tips li { padding-left: 0; border: 0; font-size: 14px; }
+    .tips li::before { content: none; }
+    .tips ul { margin: 6px 0 0; padding-left: 18px; }
+    .btn { display: inline-block; margin-top: 12px; font: inherit; font-size: 13px; font-weight: 600; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+    @media print { body { background: #fff; } .btn { display: none; } .wrap { padding-top: 0; } .slide { border-color: #ccc; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Presenter script</h1>
+      <p>When Systems Fail: 3 patterns that limit the blast radius</p>
+      <button class="btn" onclick="print()">Print / save as PDF</button>
+    </header>
+    <div class="meta" id="meta"></div>
+    <div class="tips">
+      <b>How to use this</b>
+      <ul>
+        <li>Say the first paragraph when the slide appears. Then press <b>→</b> and say each "click" line.</li>
+        <li>Let each animation play for a second before you speak. The audience is watching it.</li>
+        <li>You don't need to read word for word. The <b>bold</b> words are the ones to land.</li>
+        <li>In the deck, press <b>N</b> to show these notes at the bottom of the screen.</li>
+      </ul>
+    </div>
+    <div id="out"></div>
+  </div>
+  <script src="notes.js"></script>
+  <script>
+    const sec = { 1: ['Opening', 'story'], 2: ['Topic 1 · Canary changes', 'canary'], 6: ['Topic 2 · Circuit breaker', 'breaker'], 10: ['Topic 3 · Progressive traffic restoration', 'restore'], 15: ['Closing', 'story'] };
+    let c = 'story', html = '', secs = 0;
+    NOTES.forEach((n, i) => {
+      const k = i + 1;
+      if (sec[k]) { c = sec[k][1]; html += `<div class="sec" style="--c:var(--${c})">${sec[k][0]}</div>`; }
+      const [m, s] = n.time.split(':').map(Number); secs += m * 60 + s;
+      html += `<div class="slide" style="--c:var(--${c})">
+        <div class="top"><span class="num">${String(k).padStart(2, '0')}</span><span class="ttl">${n.title}</span><span class="time">~${n.time}</span></div>
+        <div class="open">${n.open}</div>
+        <ol>${n.clicks.map(t => `<li>${t}</li>`).join('')}</ol></div>`;
+    });
+    document.getElementById('out').innerHTML = html;
+    const words = NOTES.map(n => (n.open + ' ' + n.clicks.join(' ')).replace(/<[^>]+>/g, '')).join(' ').split(/\s+/).length;
+    document.getElementById('meta').innerHTML =
+      `<span><b>${NOTES.length}</b> slides</span><span>Estimated time <b>~${Math.round(secs / 60)} min</b></span><span><b>${words}</b> words</span><span>Plus Q&amp;A</span>`;
+  </script>
+</body>
+</html>
