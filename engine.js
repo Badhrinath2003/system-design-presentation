@@ -115,7 +115,7 @@ function poolSim(el, S, opts = {}) {
   };
   S.every(100, upd);
   // ambient calls to inventory / notification
-  S.every(700, () => { if (ctl.on && !S.fast && !document.hidden) S.flow(S.pt('#ord', 115, 0), S.pt(rnd(['#inv', '#noti'])), { color: '#4ade80', dur: 500 }); });
+  S.every(700, () => { if (ctl.on && !S.fast && !document.hidden) S.flow(S.pt('#ord', 115, 0), S.pt('#noti'), { color: '#4ade80', dur: 500 }); });
   let acc = 0;
   S.every(30, () => {
     acc += 30; if (acc < ctl.every) return; acc = 0;
@@ -128,7 +128,7 @@ function poolSim(el, S, opts = {}) {
         const probe = ctl.probe; if (probe) ctl.probe = false;
         if (ctl.open && !probe) { // short-circuit: fail fast with fallback
           slots[i] = now + 160; dom[i].className = 'slot quick'; ctl.stats.short++;
-          const v = via(); if (v) { S.flow(O(), v, { color: '#38bdf8', dur: 260, onEnd: () => S.flow(v, C(), { color: '#38bdf8', dur: 600 }) }); }
+          const D = S.pt('#inv'); S.flow(O(), D, { color: '#38bdf8', dur: 380, onEnd: () => S.flow(D, C(), { color: '#38bdf8', dur: 650 }) });
           ctl.onStat && ctl.onStat(); return;
         }
         slots[i] = now + ctl.hold;
@@ -165,27 +165,28 @@ const H = {
     <div class="label" style="position:absolute;left:420px;top:150px">${label}</div>
     <div id="grid" style="position:absolute;left:420px;top:176px;display:grid;grid-template-columns:repeat(5,74px);gap:40px 22px">${servers}</div>`;
   },
-  /* QuickCart microservices: customers -> Order Service (thread pool) -> Payment / Inventory / Notification */
+  /* Search flow: users -> Our service (worker pool) -> Primary source (fast) / Backup source / other apps.
+     IDs (#cust #ord #pay #inv #noti) are kept so poolSim works unchanged: #pay = primary source. */
   quickcart(breaker = false) {
     const slots = Array.from({ length: 16 }, (_, i) => `<i id="t${i}" class="slot"></i>`).join('');
     return `
     <svg width="1280" height="720" style="position:absolute;inset:0;pointer-events:none">
       <path d="M190 330 H300" stroke="#334155" stroke-width="2"/>
       <path id="lnP" d="M530 330 C 610 330, 620 190, 720 190" stroke="#334155" stroke-width="2" fill="none"/>
-      <path d="M530 330 H720" stroke="#334155" stroke-width="2"/>
+      <path id="lnDB" d="M530 330 H720" stroke="#334155" stroke-width="2" stroke-dasharray="5 6"/>
       <path d="M530 330 C 610 330, 620 470, 720 470" stroke="#334155" stroke-width="2" fill="none"/>
     </svg>
-    <div class="svc ok" id="cust" style="left:48px;top:282px;width:142px"><div class="ico">👥</div><div class="nm">Customers</div><div class="st" id="custst">ordering</div></div>
+    <div class="svc ok" id="cust" style="left:48px;top:282px;width:142px"><div class="ico">👥</div><div class="nm">Users</div><div class="st" id="custst">searching</div></div>
     <div class="svc ok" id="ord" style="left:300px;top:210px;width:230px">
-      <div class="ico">🛒</div><div class="nm">Order Service</div><div class="st" id="ordst">healthy</div>
-      <div class="label mt-2" style="font-size:9.5px">thread pool</div>
+      <div class="ico">🔎</div><div class="nm">Our service</div><div class="st" id="ordst">healthy</div>
+      <div class="label mt-2" style="font-size:9.5px">workers</div>
       <div id="pool" style="display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:4px">${slots}</div>
       <div class="text-[11px] mono mt-1.5 text-slate-400"><span id="busy">0</span>/16 busy</div>
     </div>
     ${breaker ? `<div id="cb" class="cb closed" style="position:absolute;left:578px;top:226px"><div class="cbsw"><b></b></div><div class="cbl" id="cbl">CLOSED</div></div>` : ''}
-    <div class="svc ok" id="pay" style="left:720px;top:142px"><div class="ico">💳</div><div class="nm">Payment</div><div class="st" id="payst">~200 ms</div></div>
-    <div class="svc ok" id="inv" style="left:720px;top:282px"><div class="ico">📦</div><div class="nm">Inventory</div><div class="st">~80 ms</div></div>
-    <div class="svc ok" id="noti" style="left:720px;top:422px"><div class="ico">✉️</div><div class="nm">Notification</div><div class="st">~50 ms</div></div>
+    <div class="svc ok" id="pay" style="left:720px;top:142px"><div class="ico">⚡</div><div class="nm">Primary source</div><div class="st" id="payst">fast · ~50 ms</div></div>
+    <div class="svc ok" id="inv" style="left:720px;top:282px"><div class="ico">🗄️</div><div class="nm">Backup source</div><div class="st" id="dbst">used when needed</div></div>
+    <div class="svc ok" id="noti" style="left:720px;top:422px"><div class="ico">🧩</div><div class="nm">Other apps</div><div class="st">working fine</div></div>
     <div class="svc dim" id="gw" style="left:720px;top:40px;width:150px;padding:6px 10px;display:none"></div>`;
   },
   /* add a small CPU/load meter under each fleet server; returns setter(i, pct) */

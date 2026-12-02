@@ -1,14 +1,14 @@
-/* Slide 11 · Progressive restoration — The pattern: a dial, not a switch */
+/* Slide 13 · Progressive restoration — The pattern: a dial, not a switch */
 SLIDES.push({
   topic: 'restore',
   name: 'Same restart. This time, turn the dial slowly.',
-  intro: 'Same 4 servers, same <b>2,400 waiting orders</b>. This time we use a <b>dial</b>, not an on/off switch.',
+  intro: 'Same 4 servers, same <b>2,400 waiting requests</b>. This time we use a <b>dial</b>, not an on/off switch.',
   html: `
     ${H.head('Progressive traffic restoration', 'Topic 3 · The pattern', 'Same restart. This time, <em>turn the dial slowly.</em>')}
 
     <!-- waiting orders -->
     <div class="card p-4" style="position:absolute;left:48px;top:140px;width:330px;height:300px">
-      <div class="label">Orders waiting</div>
+      <div class="label">⏳ Requests waiting</div>
       <div class="text-[44px] leading-none font-black mono text-amber-300 mt-1" id="qn">2,400</div>
       <div class="text-[12.5px] text-slate-400 mt-1">Let in a little at a time</div>
       <div id="q" class="grid mt-3" style="grid-template-columns:repeat(12,1fr);gap:5px"></div>
@@ -30,7 +30,7 @@ SLIDES.push({
 
     <!-- servers + load -->
     <div style="position:absolute;left:556px;top:140px;width:676px">
-      <div class="label mb-2">Order servers</div>
+      <div class="label mb-2">App servers</div>
       <div class="flex gap-4" id="srvs">${H.bigServers()}</div>
       <div class="mt-7">
         <div class="flex justify-between text-[13px] mb-2"><span class="text-slate-300 font-semibold">Traffic hitting the servers</span><span class="font-bold" id="ldt" style="color:#94a3b8">none yet</span></div>
@@ -44,6 +44,10 @@ SLIDES.push({
     </div>
 
     <div id="done" class="stamp" style="--c:#34d399;left:770px;top:196px">BACK TO NORMAL ✓</div>
+
+    <div id="limit" class="rv text-[13.5px] text-slate-300" style="position:absolute;left:48px;top:578px;width:1184px">
+      ⚠️ One limit: a dial doesn’t add servers. If we don’t have enough servers, going slowly won’t fix it.
+    </div>
 
     <!-- step log -->
     <div class="card p-4" style="position:absolute;left:48px;top:462px;width:1184px">
@@ -98,36 +102,29 @@ SLIDES.push({
   },
   steps: [
     {
-      cap: 'First, let in just <b>10%</b> of orders. The servers can easily handle that.',
-      run(el, S) { S.hl(0); S.dial(10, 30, 'green', 'easy'); S.lamp('green'); [1, 2, 3, 4].forEach(i => H.setBig(el, i, 'warm')); },
-    },
-    {
-      cap: 'Green light, so <b>turn it up</b> to 25%. While they work, the servers warm up and can handle more.',
-      run(el, S) { S.hl(1); S.dial(25, 55, 'green', 'fine'); S.lamp('green'); },
-    },
-    {
-      cap: 'At 50%, the servers <b>get busy</b>. Yellow light, so we <b>pause</b> and give them time.',
+      cap: 'Send just <b>10%</b> of the traffic. Green light, so <b>turn it up</b> to 25%. The servers warm up as they work.',
       run(el, S) {
-        S.hl(2); S.dial(50, 55, 'yellow', 'busy, so pause'); S.lamp('yellow');
-        [2, 3].forEach(i => H.setBig(el, i, 'busy'));
+        S.hl(0); S.dial(10, 30, 'green', 'easy'); S.lamp('green'); [1, 2, 3, 4].forEach(i => H.setBig(el, i, 'warm'));
+        S.after(S.fast ? 0 : 1300, () => { S.hl(1); S.dial(25, 55, 'green', 'fine'); });
       },
     },
     {
-      cap: 'They settle down, and they can handle more now. <b>Green again.</b>',
+      cap: 'At 50%, they <b>get busy</b>. Yellow light, so we <b>pause</b>. They calm down, and it’s green again.',
       run(el, S) {
-        S.after(S.fast ? 0 : 200, () => {
-          S.capAt(100);
-          [1, 2, 3, 4].forEach(i => H.setBig(el, i, 'warm')); S.lamp('green');
+        S.hl(2); S.dial(50, 55, 'yellow', 'busy, so pause'); S.lamp('yellow');
+        [2, 3].forEach(i => H.setBig(el, i, 'busy'));
+        S.after(S.fast ? 0 : 1800, () => {
+          S.capAt(100); [1, 2, 3, 4].forEach(i => H.setBig(el, i, 'warm')); S.lamp('green');
           $('#ld', el).style.background = '#34d399'; $('#dial', el).setAttribute('stroke', '#34d399');
           $('#ldt', el).textContent = 'settled'; $('#ldt', el).style.color = '#6ee7b7';
         });
       },
     },
     {
-      cap: 'Finally, <b>100%</b>. All waiting orders are served. Same servers, <b>no second crash</b>.',
+      cap: 'Then <b>100%</b>. Everything waiting gets done, with <b>no second crash</b>.',
       run(el, S) {
         S.hl(3); S.dial(100, 100, 'green', 'all traffic · healthy'); S.lamp('green');
-        S.after(S.fast ? 0 : 900, () => { [1, 2, 3, 4].forEach(i => H.setBig(el, i, 'ok')); $('#done', el).classList.add('on'); });
+        S.after(S.fast ? 0 : 900, () => { [1, 2, 3, 4].forEach(i => H.setBig(el, i, 'ok')); $('#done', el).classList.add('on'); S.reveal('#limit'); });
       },
     },
   ],

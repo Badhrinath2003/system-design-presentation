@@ -23,6 +23,8 @@
     .ttl { font-weight: 700; font-size: 17px; flex: 1; }
     .time { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
     .open { margin: 10px 0 6px; font-size: 15.5px; }
+    .idea { margin: 10px 0 2px; padding: 8px 12px; border-radius: 8px; font-size: 14.5px; font-weight: 600; background: color-mix(in srgb, var(--c) 8%, transparent); }
+    .idea span { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--c); margin-bottom: 2px; }
     ol { margin: 0; padding: 0; list-style: none; counter-reset: c; }
     li { position: relative; padding: 6px 0 6px 64px; font-size: 15.5px; border-top: 1px dashed var(--line); counter-increment: c; }
     li::before { content: "click " counter(c); position: absolute; left: 0; top: 9px; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--c); background: color-mix(in srgb, var(--c) 10%, transparent); padding: 2px 6px; border-radius: 5px; }
@@ -56,7 +58,7 @@
   </div>
   <script src="notes.js"></script>
   <script>
-    const sec = { 1: ['Opening', 'story'], 2: ['Topic 1 · Canary changes', 'canary'], 6: ['Topic 2 · Circuit breaker', 'breaker'], 10: ['Topic 3 · Progressive traffic restoration', 'restore'], 15: ['Closing', 'story'] };
+    const sec = { 1: ['Opening', 'story'], 2: ['Topic 1 · Canary changes', 'canary'], 6: ['Topic 2 · Circuit breaker', 'breaker'], 12: ['Topic 3 · Progressive traffic restoration', 'restore'], 17: ['Closing', 'story'] };
     let c = 'story', html = '', secs = 0;
     NOTES.forEach((n, i) => {
       const k = i + 1;
@@ -64,6 +66,7 @@
       const [m, s] = n.time.split(':').map(Number); secs += m * 60 + s;
       html += `<div class="slide" style="--c:var(--${c})">
         <div class="top"><span class="num">${String(k).padStart(2, '0')}</span><span class="ttl">${n.title}</span><span class="time">~${n.time}</span></div>
+        ${n.idea ? `<div class="idea"><span>What this slide means</span>${n.idea}</div>` : ''}
         <div class="open">${n.open}</div>
         <ol>${n.clicks.map(t => `<li>${t}</li>`).join('')}</ol></div>`;
     });

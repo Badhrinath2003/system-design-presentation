@@ -10,9 +10,9 @@ SLIDES.push({
       <div class="text-[26px] font-bold leading-snug mt-4 text-slate-200">3 architecture patterns that limit<br/>the <span style="color:var(--story)">blast radius</span></div>
 
       <div class="mt-6 space-y-2" id="pats">
-        ${[['var(--canary)', '01', 'Canary changes', 'Limit the blast radius of a change'],
-           ['var(--breaker)', '02', 'Circuit breaker', 'Contain cascading failures'],
-           ['var(--restore)', '03', 'Progressive traffic restoration', 'Recover without causing a second failure']]
+        ${[['var(--canary)', '01', 'Canary changes', 'Release to a small group first, then more'],
+           ['var(--breaker)', '02', 'Circuit breaker', 'Stop calling a service that keeps failing'],
+           ['var(--restore)', '03', 'Progressive traffic restoration', 'Bring traffic back slowly after an outage']]
           .map(([c, n, t, d]) => `
           <div class="pt rv flex items-center gap-4 px-4 py-2.5 rounded-xl" style="background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);border-left:3px solid ${c}">
             <div class="mono font-black text-[18px]" style="color:${c}">${n}</div>
@@ -73,7 +73,7 @@ SLIDES.push({
   },
   steps: [
     {
-      cap: 'Every production system eventually fails. Without guardrails, one failure <b>spreads to everything</b> around it.',
+      cap: 'Every system fails sometimes. With nothing to stop it, one problem <b>spreads everywhere</b>.',
       run(el, S) {
         $('#core', el).classList.add('on');
         S.nodes.forEach(n => S.after(n.d * 4, () => n.el.className = 'bn hit'));
@@ -81,7 +81,7 @@ SLIDES.push({
       },
     },
     {
-      cap: 'Good architecture doesn’t prevent every failure. It <b>limits the blast radius</b>.',
+      cap: 'We can’t stop every problem, but we can <b>keep it small</b>. That’s limiting the blast radius.',
       run(el, S) {
         const R = 92;
         S.ring('ring0', 760);
@@ -92,13 +92,13 @@ SLIDES.push({
       },
     },
     {
-      cap: 'Today: three patterns, one for each moment in a system’s life. <b>Change, failure and recovery.</b>',
+      cap: 'Three ideas, each with a <b>short definition</b>.',
       run(el, S) {
         S.ring('ring0', 184, false);
         [['ring1', 150], ['ring2', 196], ['ring3', 242]].forEach(([id, d], k) => S.after(k * 350, () => { S.ring(id, 40); S.after(60, () => S.ring(id, d)); }));
         $$('.pt', el).forEach((p, k) => S.after(k * 350, () => p.classList.add('on')));
       },
     },
-    { cap: 'Failures are inevitable. <b>Their impact is a design choice.</b>', run(el, S) { S.reveal('#tag'); } },
+    { cap: 'Problems will happen. <b>How much they hurt is up to us.</b>', run(el, S) { S.reveal('#tag'); } },
   ],
 });

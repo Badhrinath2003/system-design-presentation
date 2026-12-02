@@ -1,4 +1,4 @@
-/* Slide 15 · Closing — Recap: three patterns across the system lifecycle */
+/* Slide 17 · Closing — Recap: three patterns across the system lifecycle */
 SLIDES.push({
   topic: 'outro',
   name: 'Design for failure. Limit the impact. Recover safely.',
@@ -24,9 +24,9 @@ SLIDES.push({
 
     <!-- 3 pattern cards -->
     <div class="grid grid-cols-3 gap-4" style="position:absolute;left:48px;top:300px;width:1184px">
-      ${[['var(--canary)', '①', 'Canary changes', 'Protects us when introducing <b>change</b>', 'Prevent a bad change from impacting everyone.', '1 server · 5% traffic → watch → expand or roll back', 'bar'],
-         ['var(--breaker)', '②', 'Circuit breaker', 'Protects us when <b>dependencies fail</b>', 'Prevent dependency failure from spreading.', 'Closed → Open → Half-open → Closed', 'sw'],
-         ['var(--restore)', '③', 'Progressive restoration', 'Protects us while <b>recovering</b>', 'Back online ≠ ready. Use a dial, not a switch.', '10% → 25% → 50% → 100%, check each step', 'ramp']]
+      ${[['var(--canary)', '①', 'Canary changes', 'Protects us when introducing <b>change</b>', 'Move a few at a time, check, then more.', 'CAS decoupling · config (Outbound) + NGINX weights (Inbound)', 'bar'],
+         ['var(--breaker)', '②', 'Circuit breaker', 'Protects us when <b>dependencies fail</b>', 'Primary source failing? Stop calling it, use the backup.', 'Resilience4j · Closed → Open → Half-open', 'sw'],
+         ['var(--restore)', '③', 'Progressive restoration', 'Protects us while <b>recovering</b>', 'Bring traffic back slowly, not all at once.', 'traffic weight · 10% → 25% → 50% → 100%', 'ramp']]
         .map(([c, n, t, when, goal, mech, vis], k) => `
         <div class="pc rv card p-4" id="pc${k}" style="border-top:3px solid ${c};height:228px">
           <div class="flex items-center gap-2"><span class="text-[20px] font-black" style="color:${c}">${n}</span><span class="font-extrabold text-[17px]">${t}</span></div>
@@ -61,9 +61,9 @@ SLIDES.push({
     };
   },
   steps: [
-    { cap: '<b>Change:</b> canary deployments let us ship without betting the entire fleet on one release.', run(el, S) { S.go(0); S.after(200, () => S.go(1)); $('#lc0', el).style.opacity = 1; S.reveal('#pc0'); } },
-    { cap: '<b>Failure:</b> circuit breakers stop one sick dependency from draining every service that calls it.', run(el, S) { S.go(2); S.reveal('#pc1'); } },
-    { cap: '<b>Recovery:</b> turn the dial slowly, so the restart doesn’t cause a second crash.', run(el, S) { S.go(3); S.reveal('#pc2'); S.after(1300, () => $('#pulse', el).style.opacity = 0); } },
+    { cap: '<b>Change:</b> move <b>a few at a time</b>, so one mistake hits only a few.', run(el, S) { S.go(0); S.after(200, () => S.go(1)); $('#lc0', el).style.opacity = 1; S.reveal('#pc0'); } },
+    { cap: '<b>Failure:</b> if the primary source keeps failing, <b>stop calling it</b> and use the backup.', run(el, S) { S.go(2); S.reveal('#pc1'); } },
+    { cap: '<b>Recovery:</b> bring traffic back <b>slowly</b>, so the servers don’t crash again.', run(el, S) { S.go(3); S.reveal('#pc2'); S.after(1300, () => $('#pulse', el).style.opacity = 0); } },
     { cap: 'Together they <b>keep failures small</b>. Thank you. Questions?', run(el, S) { $('#pulse', el).style.opacity = 0; $$('.pc', el).forEach(p => p.classList.add('glow')); } },
   ],
 });

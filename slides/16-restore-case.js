@@ -1,4 +1,4 @@
-/* Slide 14 · Progressive restoration — Real-world: Microsoft Outlook outage, Nov 12–13, 2026 */
+/* Slide 16 · Progressive restoration — Real-world: Microsoft Outlook outage, Nov 12–13, 2026 */
 SLIDES.push({
   topic: 'restore',
   name: 'Real example: Microsoft Outlook came back step by step',
@@ -58,17 +58,14 @@ SLIDES.push({
   },
   steps: [
     {
-      cap: '<b>November 12th:</b> people can’t connect to Outlook, and it <b>spreads around the world</b>.',
+      cap: '<b>November 12th:</b> people can’t connect to Outlook. It spreads <b>around the world</b>, and other Microsoft 365 apps are hit too.',
       run(el, S) {
         S.tl(0); $('#clock', el).textContent = 'Nov 12 · incident begins';
         [2, 0, 3, 4, 1, 5].forEach((i, k) => S.after(k * 280, () => S.region(i, 'down')));
         S.after(400, () => S.glob(15));
         S.after(400, () => $$('.fc', el)[0].classList.add('on'));
+        S.after(S.fast ? 0 : 1900, () => { S.tl(1); $('#clock', el).textContent = 'Nov 12–13 · widespread'; S.glob(8); });
       },
-    },
-    {
-      cap: 'It’s down <b>everywhere</b>. Other Microsoft 365 apps are hit too.',
-      run(el, S) { S.tl(1); $('#clock', el).textContent = 'Nov 12–13 · widespread'; S.glob(8); },
     },
     {
       cap: 'Engineers <b>restart servers</b> and <b>move traffic</b> to healthy places.',
